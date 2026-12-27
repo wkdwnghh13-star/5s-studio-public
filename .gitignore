@@ -1,0 +1,19 @@
+# 실행 산출물·운영 상태 — 러너 안에서만 로컬로 만들고 커밋하지 않는다
+state/
+runs/
+data/
+out/
+mirror_test.txt
+
+# 파이썬 캐시
+__pycache__/
+*.pyc
+*.pyo
+
+# 비밀값·로컬 토큰
+*.env
+.env
+.gofile_token
+
+# 편집기/OS
+.DS_Store

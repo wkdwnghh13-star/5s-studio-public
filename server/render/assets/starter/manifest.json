@@ -1,0 +1,310 @@
+[
+ {
+  "id": "starter_01_10531835",
+  "source": "starter",
+  "file": "starter_01_10531835.mp4",
+  "tags": [
+   "city",
+   "street",
+   "people",
+   "walking",
+   "daytime",
+   "crowd"
+  ],
+  "credit": "Pexels 10531835",
+  "portrait": true
+ },
+ {
+  "id": "starter_02_11916897",
+  "source": "starter",
+  "file": "starter_02_11916897.mp4",
+  "tags": [
+   "sky",
+   "clouds",
+   "blue",
+   "air",
+   "atmosphere",
+   "daytime"
+  ],
+  "credit": "Pexels 11916897",
+  "portrait": true
+ },
+ {
+  "id": "starter_03_12191402",
+  "source": "starter",
+  "file": "starter_03_12191402.mp4",
+  "tags": [
+   "stars",
+   "night",
+   "galaxy",
+   "milkyway",
+   "sky",
+   "dark"
+  ],
+  "credit": "Pexels 12191402",
+  "portrait": true
+ },
+ {
+  "id": "starter_04_12208078",
+  "source": "starter",
+  "file": "starter_04_12208078.mp4",
+  "tags": [
+   "crowd",
+   "people",
+   "street",
+   "city",
+   "shopping"
+  ],
+  "credit": "Pexels 12208078",
+  "portrait": true
+ },
+ {
+  "id": "starter_05_12909004",
+  "source": "starter",
+  "file": "starter_05_12909004.mp4",
+  "tags": [
+   "person",
+   "stress",
+   "tired",
+   "head",
+   "table",
+   "indoor"
+  ],
+  "credit": "Pexels 12909004",
+  "portrait": true
+ },
+ {
+  "id": "starter_06_13058540",
+  "source": "starter",
+  "file": "starter_06_13058540.mp4",
+  "tags": [
+   "ocean",
+   "sea",
+   "water",
+   "waves",
+   "aerial",
+   "blue"
+  ],
+  "credit": "Pexels 13058540",
+  "portrait": true
+ },
+ {
+  "id": "starter_07_13948464",
+  "source": "starter",
+  "file": "starter_07_13948464.mp4",
+  "tags": [
+   "fog",
+   "mist",
+   "sea",
+   "grey",
+   "quiet",
+   "silence"
+  ],
+  "credit": "Pexels 13948464",
+  "portrait": true
+ },
+ {
+  "id": "starter_08_14936819",
+  "source": "starter",
+  "file": "starter_08_14936819.mp4",
+  "tags": [
+   "sea",
+   "ocean",
+   "waves",
+   "horizon",
+   "storm",
+   "grey"
+  ],
+  "credit": "Pexels 14936819",
+  "portrait": true
+ },
+ {
+  "id": "starter_09_15639342",
+  "source": "starter",
+  "file": "starter_09_15639342.mp4",
+  "tags": [
+   "explosion",
+   "smoke",
+   "fire",
+   "blast",
+   "volcano"
+  ],
+  "credit": "Pexels 15639342",
+  "portrait": true
+ },
+ {
+  "id": "starter_10_16500096",
+  "source": "starter",
+  "file": "starter_10_16500096.mp4",
+  "tags": [
+   "demolition",
+   "rubble",
+   "building",
+   "collapse",
+   "concrete"
+  ],
+  "credit": "Pexels 16500096",
+  "portrait": true
+ },
+ {
+  "id": "starter_11_16618523",
+  "source": "starter",
+  "file": "starter_11_16618523.mp4",
+  "tags": [
+   "stars",
+   "night",
+   "sky",
+   "palm",
+   "dark"
+  ],
+  "credit": "Pexels 16618523",
+  "portrait": true
+ },
+ {
+  "id": "starter_12_16709889",
+  "source": "starter",
+  "file": "starter_12_16709889.mp4",
+  "tags": [
+   "fire",
+   "forest",
+   "smoke",
+   "burn",
+   "blaze",
+   "wildfire"
+  ],
+  "credit": "Pexels 16709889",
+  "portrait": true
+ },
+ {
+  "id": "starter_13_17719601",
+  "source": "starter",
+  "file": "starter_13_17719601.mp4",
+  "tags": [
+   "storm",
+   "sea",
+   "waves",
+   "black",
+   "dramatic",
+   "ocean"
+  ],
+  "credit": "Pexels 17719601",
+  "portrait": true
+ },
+ {
+  "id": "starter_14_18500172",
+  "source": "starter",
+  "file": "starter_14_18500172.mp4",
+  "tags": [
+   "waterfall",
+   "cliff",
+   "aerial",
+   "water",
+   "green"
+  ],
+  "credit": "Pexels 18500172",
+  "portrait": true
+ },
+ {
+  "id": "starter_15_19797791",
+  "source": "starter",
+  "file": "starter_15_19797791.mp4",
+  "tags": [
+   "sea",
+   "rocks",
+   "waves",
+   "coast",
+   "foam"
+  ],
+  "credit": "Pexels 19797791",
+  "portrait": true
+ },
+ {
+  "id": "starter_16_5138856",
+  "source": "starter",
+  "file": "starter_16_5138856.mp4",
+  "tags": [
+   "night",
+   "street",
+   "fire",
+   "park",
+   "city",
+   "dark"
+  ],
+  "credit": "Pexels 5138856",
+  "portrait": true
+ },
+ {
+  "id": "starter_17_sunspot",
+  "source": "starter",
+  "file": "starter_17_sunspot.mp4",
+  "tags": [
+   "sun",
+   "solar",
+   "space",
+   "surface",
+   "fire",
+   "close"
+  ],
+  "credit": "NASA SDO (public domain)",
+  "portrait": true
+ },
+ {
+  "id": "starter_18_flare",
+  "source": "starter",
+  "file": "starter_18_flare.mp4",
+  "tags": [
+   "sun",
+   "flare",
+   "solar",
+   "eruption",
+   "plasma"
+  ],
+  "credit": "NASA SDO (public domain)",
+  "portrait": true
+ },
+ {
+  "id": "starter_19_earth",
+  "source": "starter",
+  "file": "starter_19_earth.mp4",
+  "tags": [
+   "earth",
+   "planet",
+   "space",
+   "orbit",
+   "limb"
+  ],
+  "credit": "NASA ISS (public domain)",
+  "portrait": true
+ },
+ {
+  "id": "starter_20_eclipse",
+  "source": "starter",
+  "file": "starter_20_eclipse.mp4",
+  "tags": [
+   "eclipse",
+   "sun",
+   "moon",
+   "shadow",
+   "space"
+  ],
+  "credit": "NASA (public domain)",
+  "portrait": true
+ },
+ {
+  "id": "starter_21_moon",
+  "source": "starter",
+  "file": "starter_21_moon.jpg",
+  "tags": [
+   "moon",
+   "full",
+   "moon",
+   "surface",
+   "lunar",
+   "night",
+   "sky",
+   "crater"
+  ],
+  "credit": "NASA full moon (public domain)",
+  "portrait": true
+ }
+]
