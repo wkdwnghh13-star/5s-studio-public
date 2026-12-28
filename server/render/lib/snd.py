@@ -485,7 +485,10 @@ def tts_gcp(text, voice, out_mp3, rate="+0%", timeout: float = 30.0, post=None):
 #     톤은 annotations.speech_metadata.style 로만 지시한다(읽히지 않는 메타데이터).
 #   · 이 모델에는 speakingRate 가 없으므로 ffmpeg atempo 로 채널 속도(1.15~1.20배)를 맞춘다.
 GEMINI_TTS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
-GEMINI_TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]
+GEMINI_TTS_LEGACY_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
+# 시도 순서 — 429(할당량)면 그 모델만 소진으로 표시하고 다음 모델로 넘어간다(2026-12-28).
+GEMINI_TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts",
+                     "gemini-3.1-flash-tts", "gemini-2.5-flash-tts"]
 GEMINI_DEFAULT_VOICE = "Kore"
 GEMINI_VOICES = GCP_MALE | {
     "Achernar", "Aoede", "Autonoe", "Callirrhoe", "Despina", "Erinome", "Gacrux", "Kore",
@@ -500,10 +503,12 @@ GEMINI_STYLE_BY_VOICE = {
     "Leda": "calm simulation narration",
 }
 _GEMINI_MODEL_OK = None      # 이 실행에서 실제로 동작한 모델 — 다음 장면은 바로 그 모델로
+_GEMINI_MODELS_EXHAUSTED = set()   # 429(할당량)·사용 불가로 확인된 모델 — 이 프로세스 안에서 다시 부르지 않는다
 # 2026-12-28 사용자 지시 "엣지 TTS는 아예 쓰지마" — 12-15 의 "할당량·권한 오류면 이 렌더 내내
 #   edge-tts 로 통일"은 폐기(반전). 이제 edge-tts 폴백이 없으므로 Gemini 가 막히면(할당량·권한)
-#   이 렌더는 **실패**한다(보류·실패). 다시 시도해도 같은 답이 오는 오류는 이 프로세스 안에서
-#   다시 부르지 않고 바로 예외를 올린다.
+#   이 렌더는 **실패**한다(보류·실패). 다만 2026-12-28부터는 한 모델이 429(일일 한도)여도
+#   다음 TTS 모델로 넘어가 합성을 계속한다 — 모든 후보 모델이 소진/실패했을 때만 이 렌더를 실패시킨다.
+#   키·권한 오류(403 등)는 모델을 바꿔도 같으므로 그 자리에서 전체를 막는다.
 _GEMINI_DOWN = False
 
 
@@ -520,18 +525,37 @@ def gemini_down() -> bool:
     return _GEMINI_DOWN
 
 
-def _gemini_fatal(err) -> bool:
-    """다시 시도해도 같은 답이 오는 오류(할당량·권한·결제)인가."""
+def _gemini_auth_fatal(err) -> bool:
+    """키·권한·결제 오류 — 모델을 바꿔도 같은 답이므로 이 렌더의 Gemini 를 전부 막는다."""
     m = str(err).lower()
-    return any(k in m for k in ("429", "403", "quota", "rate limit", "resource_exhausted",
-                                "billing", "permission", "exceeded"))
+    return any(k in m for k in ("403", "401", "billing", "permission", "unauthenticated",
+                                "api key", "api_key", "api-key", "invalid key"))
+
+
+def _gemini_quota(err) -> bool:
+    """429·할당량 초과 — 이 모델만 소진으로 보고 다음 TTS 모델로 넘어간다."""
+    m = str(err).lower()
+    return any(k in m for k in ("429", "quota", "rate limit", "rate_limit",
+                                "resource_exhausted", "resource exhausted", "exhausted", "exceeded",
+                                "too many requests"))
+
+
+def _gemini_fatal(err) -> bool:
+    """(호환용) 다시 시도해도 같은 답이 오는 오류 — 키·권한은 전체 차단, 429는 모델 순환."""
+    return _gemini_auth_fatal(err) or _gemini_quota(err)
 
 
 def _mark_gemini_down(err):
     global _GEMINI_DOWN
     if not _GEMINI_DOWN:
         _GEMINI_DOWN = True
-        log.warning("Gemini TTS 차단(%s) — edge-tts 폴백 없이 이 렌더는 실패한다", err)
+        log.warning("Gemini TTS 차단(%s) — 사용 가능한 TTS 모델이 없다(edge-tts 폴백 없음). "
+                    "이 렌더는 실패한다", err)
+
+
+def gemini_exhausted() -> set:
+    """이 실행에서 소진/사용 불가로 표시된 TTS 모델(로그·시험용)."""
+    return set(_GEMINI_MODELS_EXHAUSTED)
 
 
 def gemini_voice_of(voice=None, gcp_voice=None) -> str:
@@ -562,20 +586,37 @@ def gemini_style_of(voice, style=None) -> str:
 
 
 def _gemini_models():
-    """시도할 모델 순서 — GEMINI_TTS_MODEL 로 고정할 수 있고, 성공한 모델을 먼저 재사용한다."""
+    """시도할 모델 순서 — GEMINI_TTS_MODEL(쉼표 구분 가능)이 있으면 그 모델부터, 없으면 기본 순서.
+
+    성공한 모델(_GEMINI_MODEL_OK)을 먼저 재사용하고, 이미 소진/사용 불가로 표시된
+    모델(_GEMINI_MODELS_EXHAUSTED)은 건너뛴다.
+    """
     env = (os.environ.get("GEMINI_TTS_MODEL") or "").strip()
-    if env:
-        return [env]
+    chain = [m.strip() for m in env.split(",") if m.strip()] if env else []
+    chain += [m for m in GEMINI_TTS_MODELS if m not in chain]
     out = []
-    if _GEMINI_MODEL_OK:
+    if _GEMINI_MODEL_OK and _GEMINI_MODEL_OK not in _GEMINI_MODELS_EXHAUSTED:
         out.append(_GEMINI_MODEL_OK)
-    for m in GEMINI_TTS_MODELS:
-        if m not in out:
+    for m in chain:
+        if m and m not in out and m not in _GEMINI_MODELS_EXHAUSTED:
             out.append(m)
     return out
 
 
+def _gemini_is_legacy(model) -> bool:
+    """3.8 세대가 아닌 TTS 모델(3.1·2.5)인가 — 이들은 interactions API 가 아니라
+    generateContent(responseModalities=AUDIO + speechConfig)를 쓴다(AI Studio 문서,
+    3.8 세대는 interactions + speech_metadata 스키마로 바뀜)."""
+    return not str(model or "").strip().startswith("gemini-3.8")
+
+
 def _gemini_payload(model, text, voice, style=""):
+    if _gemini_is_legacy(model):
+        # 이전 세대 모델 — 대본은 그대로 text 에 넣는다(스타일은 speech_metadata 가 없어 생략).
+        return {"contents": [{"role": "user", "parts": [{"text": text}]}],
+                "generationConfig": {"responseModalities": ["AUDIO"],
+                                     "speechConfig": {"voiceConfig": {
+                                         "prebuiltVoiceConfig": {"voiceName": voice}}}}}
     item = {"type": "text", "text": text}
     if style:
         item["annotations"] = [{"type": "speech_metadata", "style": style}]
@@ -586,11 +627,20 @@ def _gemini_payload(model, text, voice, style=""):
 
 
 def _gemini_post(model, payload, timeout):
-    """REST 1회 호출 → JSON. 키는 헤더로만 보낸다(URL·로그에 남기지 않는다)."""
+    """REST 1회 호출 → JSON. 키는 헤더(3.8) 또는 쿼리(legacy generateContent)로만 보낸다(로그에 남기지 않는다)."""
     import requests
-    r = requests.post(GEMINI_TTS_URL, headers={"x-goog-api-key": gemini_key(),
-                                               "Content-Type": "application/json"},
-                      json=payload, timeout=timeout)
+    try:
+        if _gemini_is_legacy(model):
+            r = requests.post(GEMINI_TTS_LEGACY_URL % model, params={"key": gemini_key()},
+                              json=payload, timeout=timeout)
+        else:
+            r = requests.post(GEMINI_TTS_URL, headers={"x-goog-api-key": gemini_key(),
+                                                       "Content-Type": "application/json"},
+                              json=payload, timeout=timeout)
+    except requests.RequestException as e:
+        # 요청 URL 에 key 가 들어갈 수 있다(legacy) — 로그·예외에 키가 남지 않게 지운다.
+        safe = str(e).replace(gemini_key(), "***") if gemini_key() else str(e)
+        raise RuntimeError("gemini tts network: %s" % safe[:200]) from None
     if r.status_code != 200:
         raise RuntimeError("gemini tts %d: %s" % (r.status_code, (r.text or "")[:300]))
     return r.json()
@@ -651,24 +701,39 @@ def tts_gemini(text, voice, out_mp3, rate="+0%", timeout: float = 90.0, post=Non
     post = post or _gemini_post
     style_txt = gemini_style_of(voice, style)
     res, model_used, last = None, "", None
-    for model in _gemini_models():
+    models = _gemini_models()
+    if not models:
+        _mark_gemini_down("모든 TTS 모델 소진")
+        raise RuntimeError("gemini tts 사용 가능한 모델 없음(전 모델 소진: %s)"
+                           % ", ".join(sorted(_GEMINI_MODELS_EXHAUSTED)))
+    for model in models:
         try:
             res = post(model, _gemini_payload(model, text, voice, style_txt), timeout)
             model_used = model
             break
         except RuntimeError as e:
             last = e
-            m = str(e).lower()
-            if any(k in m for k in ("404", "not found", "not supported", "does not support",
-                                    "unsupported", "unknown model")):
-                log.warning("gemini tts 모델 %s 사용 불가(%s) — 다음 모델 시도", model, e)
-                continue
-            if _gemini_fatal(e):
+            if _gemini_auth_fatal(e):
+                # 키·권한·결제 오류 — 모델을 바꿔도 같다. 이 렌더의 Gemini 를 바로 막는다.
                 _mark_gemini_down(e)
-            raise
+                raise
+            if _gemini_quota(e):
+                # 429(일일 한도 등) — 이 모델만 소진으로 표시하고 같은 모델 재시도 없이 다음 모델로.
+                _GEMINI_MODELS_EXHAUSTED.add(model)
+                log.warning("gemini tts 모델 %s 한도 소진(%s) — 다음 모델로", model, str(e)[:160])
+                continue
+            # 404/400(모델 없음·보이스 미지원 등)·5xx — 로그를 남기고 다음 모델 시도.
+            if any(k in str(e).lower() for k in ("404", "400", "not found", "not supported",
+                                                 "does not support", "unsupported", "unknown model",
+                                                 "invalid")):
+                _GEMINI_MODELS_EXHAUSTED.add(model)
+            log.warning("gemini tts 모델 %s 실패(%s) — 다음 모델 시도", model, str(e)[:160])
+            continue
     if res is None:
         _mark_gemini_down(last)
         raise RuntimeError("gemini tts 사용 가능한 모델 없음: %s" % last)
+    if model_used != _GEMINI_MODEL_OK:
+        log.info("gemini tts 모델 사용: %s", model_used)
     _GEMINI_MODEL_OK = model_used
     raw, mime = _gemini_audio(res)
     if len(raw) < 1600:

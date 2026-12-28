@@ -58,11 +58,44 @@ def available() -> bool:
     return config.has_key("gemini_api_key")
 
 
+GEMINI_TEXT_FALLBACKS = ["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"]
+_TEXT_MODEL_OK = None            # 이 실행에서 성공한 텍스트 모델 — 다음 호출은 바로 이 모델로
+_TEXT_MODELS_EXHAUSTED = set()   # 429(할당량)·503 등으로 안 된 모델 — 이 프로세스에서 다시 부르지 않는다
+
+
+def _text_models() -> list:
+    """시도할 텍스트 모델 순서 — 설정/환경값(gemini_model)을 먼저, 그다음 폴백 체인.
+
+    2026-12-28: gemini-3.5-flash-lite 가 무료 일일 한도(500/500)를 채우면 첫 호출부터 429 였다.
+    429(quota)·503 이면 같은 모델을 재시도하지 않고 다음 모델로 넘어간다.
+    GEMINI_MODEL_FALLBACK(쉼표 구분)이 있으면 기본 체인 대용으로 쓴다.
+    """
+    first = str(config.get("gemini_model") or "gemini-3.5-flash-lite").strip()
+    env = [m.strip() for m in (os.environ.get("GEMINI_MODEL_FALLBACK") or "").split(",") if m.strip()]
+    chain = env or GEMINI_TEXT_FALLBACKS
+    out = []
+    if _TEXT_MODEL_OK and _TEXT_MODEL_OK not in _TEXT_MODELS_EXHAUSTED:
+        out.append(_TEXT_MODEL_OK)
+    for m in [first] + list(chain):
+        if m and m not in out and m not in _TEXT_MODELS_EXHAUSTED:
+            out.append(m)
+    return out
+
+
+def _text_model_exhausted(status: int, text: str) -> bool:
+    """이 모델만 건너뛰면 되는 응답인가 — 429(할당량)·404/400(모델 없음·미지원) 또는 본문의 quota 문구."""
+    if status in (429, 404, 400):
+        return True
+    m = (text or "").lower()
+    return any(k in m for k in ("quota", "rate limit", "rate_limit", "resource_exhausted",
+                                "resource exhausted", "exceeded", "too many requests"))
+
+
 def _call(prompt: str, temperature: float = 0.9, max_tokens: int = 2600) -> str:
+    global _TEXT_MODEL_OK
     key = str(config.get("gemini_api_key") or "").strip()
     if not key:
         raise GeminiError("no_key")
-    model = str(config.get("gemini_model") or "gemini-3.5-flash-lite")
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {
@@ -72,24 +105,48 @@ def _call(prompt: str, temperature: float = 0.9, max_tokens: int = 2600) -> str:
             "responseMimeType": "application/json",
         },
     }
-    try:
-        for attempt in range(3):
+    models = _text_models()
+    if not models:
+        raise GeminiError("gemini 텍스트 모델 전부 소진: %s" % ", ".join(sorted(_TEXT_MODELS_EXHAUSTED)))
+    last = None
+    for model in models:
+        try:
             r = requests.post(API.format(model=model), params={"key": key}, json=body, timeout=45)
-            if r.status_code in (429, 500, 503) and attempt < 2:
-                log.warning("gemini %s — retry %d", r.status_code, attempt + 1)
-                time.sleep(2 + 3 * attempt)
+        except requests.RequestException as e:
+            safe = str(e).replace(key, "***") if key else str(e)   # URL 에 key 가 남지 않게
+            last = GeminiError(f"network:{safe[:200]}")
+            log.warning("gemini text %s 네트워크 오류(%s) — 다음 모델 시도", model, safe[:200])
+            continue
+        if r.status_code == 200:
+            data = r.json()
+            try:
+                parts = data["candidates"][0]["content"]["parts"]
+                text = "".join(p.get("text", "") for p in parts)
+            except Exception as e:                      # noqa: BLE001
+                last = GeminiError(f"empty response: {str(data)[:300]}")
+                log.warning("gemini text %s 빈 응답(%s) — 다음 모델 시도", model, last)
                 continue
-            break
-    except requests.RequestException as e:
-        raise GeminiError(f"network:{e}") from e
-    if r.status_code != 200:
-        raise GeminiError(f"http {r.status_code}: {r.text[:300]}")
-    data = r.json()
-    try:
-        parts = data["candidates"][0]["content"]["parts"]
-        return "".join(p.get("text", "") for p in parts)
-    except Exception as e:
-        raise GeminiError(f"empty response: {str(data)[:300]}") from e
+            if model != _TEXT_MODEL_OK:
+                log.info("gemini text 모델 사용: %s", model)
+            _TEXT_MODEL_OK = model
+            return text
+        err_text = (r.text or "")[:300]
+        last = GeminiError(f"http {r.status_code}: {err_text}")
+        if r.status_code in (401, 403):
+            # 키·권한 오류 — 모델을 바꿔도 같은 답이다.
+            raise last
+        if _text_model_exhausted(r.status_code, err_text):
+            _TEXT_MODELS_EXHAUSTED.add(model)
+            log.warning("gemini text %s 사용 불가/한도 소진(%s) — 다음 모델로: %s",
+                        model, r.status_code, err_text[:160])
+            continue
+        # 500/503 등 일시 오류 — 같은 모델을 오래 붙잡지 않고 다음 모델로 넘어간다.
+        log.warning("gemini text %s 일시 오류(%s) — 다음 모델 시도: %s",
+                    model, r.status_code, err_text[:160])
+        if r.status_code in (500, 503):
+            time.sleep(1.0)
+        continue
+    raise last or GeminiError("gemini 텍스트 모델 실패")
 
 
 _CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
