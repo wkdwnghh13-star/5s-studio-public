@@ -58,7 +58,7 @@ def available() -> bool:
     return config.has_key("gemini_api_key")
 
 
-GEMINI_TEXT_FALLBACKS = ["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"]
+GEMINI_TEXT_FALLBACKS = ["gemini-3.6-flash", "gemini-3.8-flash", "gemini-3-flash", "gemini-3.1-flash-lite"]
 _TEXT_MODEL_OK = None            # 이 실행에서 성공한 텍스트 모델 — 다음 호출은 바로 이 모델로
 _TEXT_MODELS_EXHAUSTED = set()   # 429(할당량)·503 등으로 안 된 모델 — 이 프로세스에서 다시 부르지 않는다
 
