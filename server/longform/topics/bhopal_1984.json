@@ -1,0 +1,532 @@
+{
+ "id": "bhopal_1984",
+ "channel": "accident",
+ "lang": "ko",
+ "title": "왜 아무도 공장을 멈추지 않았을까 · 1984 보팔 가스 누출 참사 | 그날의 사고",
+ "thumbnail_text": [
+  "왜 아무도",
+  "멈추지 않았을까"
+ ],
+ "thumbnail_sub": "1984 보팔 가스 누출 참사",
+ "hook": "1984년 12월 3일 자정, 인도 보팔의 잠든 도시에 보이지 않는 독가스가 번졌습니다.",
+ "ending_line": "그날, 공장을 멈출 수 있었던 시간은 충분했습니다.",
+ "tags": [
+  "보팔",
+  "보팔 가스 참사",
+  "1984 보팔",
+  "유니온 카바이드",
+  "메틸이소시아네이트",
+  "산업 재해",
+  "세계 최악의 산업 재해",
+  "보팔 참사",
+  "재난 다큐",
+  "그날의 사고"
+ ],
+ "description_intro": "1984년 12월 2일 밤에서 3일로 넘어가는 사이, 인도 마디아프라데시주 보팔의 유니온 카바이드 살충제 공장에서 메틸이소시아네이트(MIC) 가스가 누출됐습니다. 세계 산업사에 남은 최악의 산업 재해로 기록된 그 밤을, 공개된 기록과 사진으로 정리했습니다.\n\n※ 이 영상은 공개 자료(Wikipedia 'Bhopal disaster', Wikimedia Commons 사진)를 토대로 사실만 담았습니다. 희생자와 생존자를 존중하는 마음으로 제작했습니다.",
+ "sources": [
+  {
+   "name": "Wikipedia — Bhopal disaster",
+   "url": "https://en.wikipedia.org/wiki/Bhopal_disaster",
+   "note": "1984-12-02/03 사건 경과·사상자·법적 절차·정화 이력"
+  },
+  {
+   "name": "Wikimedia Commons — Bhopal disaster / Bhopal plant / Bhopal (category)",
+   "url": "https://commons.wikimedia.org/wiki/Category:Bhopal_disaster",
+   "note": "현장·기념물·시위·진료소·도시 사진 (PD·CC, 파일별 저작자·라이선스는 설명란 표기)"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "1969년 유니온 카바이드 인도법인 살충제 공장 준공, 1979년 MIC 설비 추가",
+   "ref": "wiki:Background"
+  },
+  {
+   "claim": "MIC = 메틸이소시아네이트, 공기보다 무거운 맹독성 가스(약 2배 밀도)",
+   "ref": "wiki:Acute effects/Gas cloud"
+  },
+  {
+   "claim": "지하 탱크 3기(E610·E611·E619) 각 68,000리터, 규정상 50%(약 30톤) 초과 금지",
+   "ref": "wiki:Liquid MIC storage"
+  },
+  {
+   "claim": "E610에 42톤, 1984-10 말 질소 압력 상실, 12-01 재가압 실패",
+   "ref": "wiki:Liquid MIC storage"
+  },
+  {
+   "claim": "냉동시스템 1982-01 정지·1984-06 프레온 제거, 불꽃탑 정비 중, 세정탑 대기, 경보 4년째 고장",
+   "ref": "wiki:Gas leak/Adequacy of equipment"
+  },
+  {
+   "claim": "미국 공장 4단계 비상장치 vs 보팔 수동 백업 1개",
+   "ref": "wiki:Adequacy of equipment"
+  },
+  {
+   "claim": "22:30 14kPa → 23:00 70kPa, 23:30 증상, 23:45 누출 발견, 00:15 휴식 후 조치, 00:40 반응 급격화",
+   "ref": "wiki:Gas leak"
+  },
+  {
+   "claim": "압력 280kPa→380kPa, 온도 25°C 초과(눈금 밖)",
+   "ref": "wiki:Gas leak"
+  },
+  {
+   "claim": "00:50 공장 경보, 공용 사이렌은 곧 꺼짐(1982년 분리)",
+   "ref": "wiki:Gas leak"
+  },
+  {
+   "claim": "30톤(2시간 내 40톤) 45~60분간 누출, 남동쪽으로 확산",
+   "ref": "wiki:Gas leak"
+  },
+  {
+   "claim": "경찰 전화 01:25~02:10, '괜찮다'→'무슨 일인지 모르겠다', 하미디아 병원 암모니아→포스젠→MIC",
+   "ref": "wiki:Gas leak"
+  },
+  {
+   "claim": "02:00 누출 정지, 15분 뒤 공용 사이렌",
+   "ref": "wiki:Gas leak"
+  },
+  {
+   "claim": "공식 즉시 사망 2,259명, 1991년 3,928명, 주 정부 3,787명, 삼바브나 추정 첫 몇 주 8,000명+이후 8,000명",
+   "ref": "wiki:Long-term health effects"
+  },
+  {
+   "claim": "2006년 정부 문서 부상 558,125명(영구 중증 장애 약 3,900명), 170,000명 병원·임시 진료소 치료",
+   "ref": "wiki:Immediate aftermath / Long-term"
+  },
+  {
+   "claim": "동물 2,000마리 매장, 나무 잎 소실, 아동 노출 20만 명 이상",
+   "ref": "wiki:Immediate aftermath"
+  },
+  {
+   "claim": "유산율 전국 평균 7배, 생존자 12만~15만 명 중병",
+   "ref": "wiki:Long-term health effects (Mother Jones 2014)"
+  },
+  {
+   "claim": "워런 앤더슨 12-07 체포·6시간 뒤 보석·정부 비행기 출국, 1992-02-01 기소도피, 2014-09-29 92세 사망",
+   "ref": "wiki:Charges/Post-settlement"
+  },
+  {
+   "claim": "1989년 합의 4억 7천만 달러(인도 정부 요구 33억 달러), 2003년까지 사망자 유가족 평균 보상 2,200달러",
+   "ref": "wiki:Subsequent legal action/Economic rehabilitation"
+  },
+  {
+   "claim": "2010-06 전직 임원 7명 유죄, 징역 2년·벌금 10만 루피, 보석",
+   "ref": "wiki:Post-settlement activity"
+  },
+  {
+   "claim": "2001년 다우 케미컬의 유니온 카바이드 인수, 다우 책임 부인",
+   "ref": "wiki:Lead"
+  },
+  {
+   "claim": "1998년 주 정부 반환, 2009년 CSE 조사 3km까지 농약 성분, 2024-12-03 고등법원 한 달 정화 명령, 2025-01-01 377톤 피탐푸르 소각 이송",
+   "ref": "wiki:Ongoing contamination"
+  },
+  {
+   "claim": "삼바브나 트러스트 1995년 등록, 무료 진료",
+   "ref": "wiki:Health care"
+  }
+ ],
+ "bgm_theme": "보팔 가스 참사 추모",
+ "acts": [
+  {
+   "id": "cold",
+   "name": "콜드 오픈",
+   "card_sub": null,
+   "beats": [
+    {
+     "text": "1984년 12월 3일, 자정이 조금 지난 시각이었습니다.",
+     "media": "File:Lake evening view Bhopal.jpg"
+    },
+    {
+     "text": "인도 중부의 도시 보팔. 잠든 골목마다 보이지 않는 가스가 스며들고 있었죠.",
+     "media": "File:Itwara road, Bhopal.jpg"
+    },
+    {
+     "text": "사람들은 밤중에 기침하며 깨어났습니다. 눈이 타는 듯했고, 숨이 막혔어요.",
+     "media": "File:Subhas Bazaar, Jumerati bazaar old Bhopal.jpg"
+    },
+    {
+     "text": "그날 밤. 세계 산업사에 가장 비참한 이름이 남을 참사가 시작되고 있었습니다.",
+     "media": "File:Bhopal Plant 7.JPG"
+    }
+   ]
+  },
+  {
+   "id": "map",
+   "name": "그날의 지도",
+   "card_sub": "1984년 12월 3일 · 인도 마디아프라데시주 보팔",
+   "beats": [
+    {
+     "text": "보팔은 인도 중부 마디아프라데시주의 주도입니다. 인구는 수십만 명이었죠.",
+     "media": "File:City of Lakes Bhopal.jpg"
+    },
+    {
+     "text": "도시 외곽에는 유니온 카바이드 인도법인의 살충제 공장이 있었습니다.",
+     "media": "File:Union Carbide pesticide factory, Bhopal, India, 1985.jpg"
+    },
+    {
+     "text": "1969년에 문을 연 이 공장의 대주주는 미국 유니온 카바이드였거든요.",
+     "media": "File:Bhopal Plant 1.JPG"
+    },
+    {
+     "text": "농약 세빈을 만들던 공장은 1979년부터 원료를 직접 다뤘습니다.",
+     "media": "File:Bhopal Plant 2.JPG"
+    },
+    {
+     "text": "그 원료의 이름은 메틸이소시아네이트, 약자로 MIC입니다.",
+     "media": "File:Preparation of carbaryl as in Bhopal.png"
+    },
+    {
+     "text": "공기보다 무거운 가스라서, 땅을 따라 흐르는 물질이었죠.",
+     "media": "File:Upper Lake, Bhopal, M.P.jpg"
+    }
+   ]
+  },
+  {
+   "id": "act1",
+   "name": "1막 · 자정, 공장",
+   "card_sub": "E610",
+   "beats": [
+    {
+     "text": "MIC는 살충제 카바릴을 만드는 중간 원료입니다. 문제는 저장이었죠.",
+     "media": "File:Bhopal Plant 10.JPG"
+    },
+    {
+     "text": "공장 지하에는 6만 8천 리터짜리 탱크가 셋 있었습니다.",
+     "media": "File:Bhopal Plant 11.JPG"
+    },
+    {
+     "text": "E610, E611, E619. 그중 하나가 그날 밤의 주인공이었죠.",
+     "media": "File:Bhopal Plant 12.JPG"
+    },
+    {
+     "text": "규정상 탱크는 절반, 30톤까지만 채워야 했습니다.",
+     "media": "File:Bhopal Plant 13.JPG"
+    },
+    {
+     "text": "그런데 사고가 난 E610에는 42톤이 들어 있었거든요.",
+     "media": "File:Bhopal Plant 8.JPG"
+    },
+    {
+     "text": "10월부터 꺼내지 못한 양이었고, 질소 압력마저 빠져나갔거든요.",
+     "media": "File:Bhopal Plant 14.JPG"
+    },
+    {
+     "text": "그해 이 공장에서 돌아가는 안전장치는 거의 없었습니다.",
+     "media": "File:Bhopal Plant 3.JPG"
+    },
+    {
+     "text": "탱크를 식히는 냉동기는 1982년에 꺼졌습니다. 냉매는 아예 뽑혀 나갔죠.",
+     "media": "File:Bhopal Plant 4.JPG"
+    },
+    {
+     "text": "가스를 태우는 불꽃탑은 배관을 고치느라 멈춰 있었어요.",
+     "media": "File:Bhopal Plant 5.JPG"
+    },
+    {
+     "text": "세정탑도 대기 상태였고, 약품도 힘도 모자랐습니다.",
+     "media": "File:Bhopal Plant 6.JPG"
+    },
+    {
+     "text": "미국 공장이라면 몰라도, 이곳엔 수동 장치 하나뿐이었죠.",
+     "media": "File:Bhopal Plant 9.JPG"
+    },
+    {
+     "text": "그날 밤 10시 30분.",
+     "media": "File:0.1. Planta de producció de pesticides de la Union Carbide India Limited de Bhopal.jpg"
+    },
+    {
+     "text": "E610 탱크의 압력계가 움직이기 시작했습니다.",
+     "media": "File:0.2. Planta de producció de pesticides de la Union Carbide India Limited de Bhopal.jpg"
+    },
+    {
+     "text": "직원들은 계기판이 고장 난 줄 알았습니다. 11시가 되자 압력은 다섯 배였죠.",
+     "media": "File:0.3. Planta de producció de pesticides de la Union Carbide India Limited de Bhopal.jpg"
+    },
+    {
+     "text": "11시 30분 무렵. 작업자들은 눈이 따갑다는 걸 느꼈습니다.",
+     "media": "File:0.4. Planta de producció de pesticides de la Union Carbide India Limited de Bhopal.jpg"
+    },
+    {
+     "text": "누출을 찾기 시작했고, 11시 45분에 한 곳을 찾아냈어요.",
+     "media": "File:0.5. Planta de producció de pesticides de la Union Carbide India Limited de Bhopal.jpg"
+    },
+    {
+     "text": "하지만 조치는 12시 15분, 차 한 잔 마신 뒤로 미뤄졌습니다.",
+     "media": "File:0.6. Planta de producció de pesticides de la Union Carbide India Limited de Bhopal.jpg"
+    },
+    {
+     "text": "그리고 12시 40분.",
+     "media": "File:0.7. Planta de producció de pesticides de la Union Carbide India Limited de Bhopal.jpg"
+    },
+    {
+     "text": "탱크 안의 반응이 걷잡을 수 없이 치솟습니다. 온도는 눈금을 넘어섰죠.",
+     "media": "File:0.8. Planta de producció de pesticides de la Union Carbide India Limited de Bhopal.jpg"
+    },
+    {
+     "text": "압력계는 280킬로파스칼을 가리켰고, 콘크리트 판이 갈라지는 소리가 났습니다.",
+     "media": "File:0.9. Planta de producció de pesticides de la Union Carbide India Limited de Bhopal.jpg"
+    },
+    {
+     "text": "12시 50분, 공장 안 경보가 울렸습니다.",
+     "media": "File:1. Planta de producció de pesticides de la Union Carbide India Limited de Bhopal.jpg"
+    },
+    {
+     "text": "그러나 바깥을 향한 사이렌은 곧 꺼졌죠.",
+     "media": "File:Bhopal-Union Carbide 1.jpg"
+    },
+    {
+     "text": "시민들이 놀랄까 봐, 작은 누출 때의 절차대로 끈 것이었습니다.",
+     "media": "File:Bhopal-Union Carbide 2.jpg"
+    }
+   ]
+  },
+  {
+   "id": "act2",
+   "name": "2막 · 가스가 도시를 덮다",
+   "card_sub": "새벽 0시 50분 ~ 2시",
+   "beats": [
+    {
+     "text": "30톤의 MIC가 45분에서 한 시간 동안 대기로 뿜어져 나왔습니다.",
+     "media": "File:Bhojtal with Manuabhan tekri in the background.jpg"
+    },
+    {
+     "text": "공기보다 무거운 가스는 땅을 따라, 남동쪽으로 흘렀죠.",
+     "media": "File:Upper Lake Bhopal.jpg"
+    },
+    {
+     "text": "가장 먼저 가스에 닿은 건 공장 담장 너머의 주민들이었습니다.",
+     "media": "File:Girl near Union Carbide factory, Bhopal, India.jpg"
+    },
+    {
+     "text": "사람들은 기침하며, 눈물을 흘리며, 숨이 막힌 채 깨어났어요.",
+     "media": "File:Replaceable image.jpg"
+    },
+    {
+     "text": "많은 이가 밖으로 뛰어나왔습니다. 뛰어난 사람이 차 안보다 더 많이 마셨죠.",
+     "media": "File:City Bhopal.jpg"
+    },
+    {
+     "text": "가스는 낮게 깔렸습니다. 키가 작은 아이들은 더 높은 농도를 마셨습니다.",
+     "media": "File:Taj-ul-Masajid Aerial Photo.jpg"
+    },
+    {
+     "text": "도시에는 대피 명령조차 없었죠. 주민들은 가스에 닿고 나서야 알았거든요.",
+     "media": "File:Entrance Gate of Jamia Abu Talha, Railway Station, Bhopal.jpg"
+    },
+    {
+     "text": "경찰은 1시 무렵 공장에 전화를 걸었습니다.",
+     "media": "File:Front View of Jamia Abu Talha, Railway Station, Bhopal.jpg"
+    },
+    {
+     "text": "공장 측 답은 '괜찮다'였죠.",
+     "media": "File:Side view of Jamia Abu Talha, Railway Station, Bhopal.jpg"
+    },
+    {
+     "text": "1시 25분에서 2시 10분 사이, 전화는 계속됐습니다.",
+     "media": "File:Backside view of Jamia Abu Talha, Railway Station, Bhopal.jpg"
+    },
+    {
+     "text": "마지막 답은 '무슨 일인지 모르겠다'는 것이었어요.",
+     "media": "File:Bhopal Junction Railway Station, Bhopal.jpg"
+    },
+    {
+     "text": "하미디아 병원은 처음에 암모니아라는 말을 들었습니다.",
+     "media": "File:IMCB photo.jpg"
+    },
+    {
+     "text": "다음엔 포스젠, 마지막에는 MIC라는 말이 왔죠.",
+     "media": "File:Bhopal Sambhavna Trust 02 (14017644216).jpg"
+    },
+    {
+     "text": "하지만 어떤 독인지 아는 의사는 없었습니다.",
+     "media": "File:Bhopal Sambhavna Trust 01 (14041227704).jpg"
+    },
+    {
+     "text": "해독제도 치료 지침도 없었어요. 의사들도 같은 밤을 견뎌야 했습니다.",
+     "media": "File:Bhopal Sambhavna Trust 04 (14060780903).jpg"
+    },
+    {
+     "text": "새벽 2시. 누출이 멈췄습니다.",
+     "media": "File:Lake bhopal.jpg"
+    },
+    {
+     "text": "시민 사이렌은 15분이 지나서야 길게 울렸죠.",
+     "media": "File:Lake view Bhopal 2.jpg"
+    },
+    {
+     "text": "그때 도시는 이미 가스에 잠겨 있었죠.",
+     "media": "File:The sunset of bhopal.jpg"
+    }
+   ]
+  },
+  {
+   "id": "act3",
+   "name": "3막 · 새벽, 깨어난 도시",
+   "card_sub": "12월 3일 아침",
+   "beats": [
+    {
+     "text": "다음 날 아침, 거리에는 시신이 쌓여 갔습니다. 사망 원인은 주로 질식이었습니다.",
+     "media": "File:0.1. Memorial víctimes de Bhopal.jpg"
+    },
+    {
+     "text": "공식 집계로 즉시 사망자는 2,259명. 1991년에는 3,928명으로 늘었습니다.",
+     "media": "File:0.2. Memorial víctimes de Bhopal.jpg"
+    },
+    {
+     "text": "마디아프라데시주 정부가 확인한 숫자는 3,787명입니다.",
+     "media": "File:Ruth Waterman Memorial Statue of the Bhopal disaster in 1985.jpg"
+    },
+    {
+     "text": "그러나 삼바브나 진료소는 첫 몇 주에만 8,000명이 숨졌다고 추정하죠.",
+     "media": "File:Bhopal Sambhavna Trust 03 (14060780503).jpg"
+    },
+    {
+     "text": "이후 가스 관련 질병으로 또 8,000명이 숨졌다고 봅니다.",
+     "media": "File:Abdul Jabbar Kahn 20130121.jpg"
+    },
+    {
+     "text": "정부 문서에는 부상자가 558,125명으로 적혀 있습니다.",
+     "media": "File:Bhopal disaster plaque in Greyfriars Kirkyard, Edinburgh.jpg"
+    },
+    {
+     "text": "그중 3,900명은 영구적인 장애를 안았어요.",
+     "media": "File:Bhopal Gas Disaster.jpg"
+    },
+    {
+     "text": "병원과 임시 진료소에서 치료받은 사람은 17만 명이 넘습니다.",
+     "media": "File:Kamlapati Setu & bridge Lower lake, Bhopal.jpg"
+    },
+    {
+     "text": "소와 염소 2,000마리가 죽어 땅에 묻혔고, 나무들은 잎을 잃었죠.",
+     "media": "File:Water fall near upper lake.jpg"
+    },
+    {
+     "text": "아이들 20만 명이 넘게 가스에 노출됐습니다.",
+     "media": "File:Life is better at the lake.jpg"
+    },
+    {
+     "text": "그 후유증은 수십 년을 갔습니다. 눈과 폐, 신경이 상했죠.",
+     "media": "File:Evening view of lake.jpg"
+    },
+    {
+     "text": "기억이 흐려지고, 아이들은 잘 자라지 못했습니다.",
+     "media": "File:Landscape of day in bhopal.jpg"
+    },
+    {
+     "text": "보팔의 유산율은 전국 평균의 7배입니다.",
+     "media": "File:Bada Talab In Bhopal.png"
+    },
+    {
+     "text": "오늘도 12만에서 15만 명의 생존자가 중병과 싸우고 있죠.",
+     "media": "File:Sair sapata Bhopal.jpg"
+    }
+   ]
+  },
+  {
+   "id": "act4",
+   "name": "4막 · 수사와 책임",
+   "card_sub": "누구의 잘못인가",
+   "beats": [
+    {
+     "text": "사고 며칠 뒤, 유니온 카바이드 회장 워런 앤더슨이 보팔에 도착했습니다.",
+     "media": "File:Bhopal Gas Warren Anderson.jpg"
+    },
+    {
+     "text": "그는 12월 7일 체포됐지만, 6시간 만에 보석으로 풀려나 정부 비행기로 떠났어요.",
+     "media": "File:Rani Kamalapati railway station, Bhopal.jpg"
+    },
+    {
+     "text": "1989년, 유니온 카바이드는 4억 7천만 달러를 내고 소송을 매듭짓습니다.",
+     "media": "File:Rani kamalapati railway station Bhopal.jpg"
+    },
+    {
+     "text": "인도 정부가 요구한 보상액은 33억 달러였습니다.",
+     "media": "File:Minto hall.jpg"
+    },
+    {
+     "text": "그 돈은 피해자들에게 어떻게 돌아갔을까요.",
+     "media": "File:Rani Kamla Pati Palace.jpg"
+    },
+    {
+     "text": "2003년까지 사망자 유가족이 받은 평균 보상은 2,200달러였습니다.",
+     "media": "File:Union Carbide 25 ans de souffrances.jpg"
+    },
+    {
+     "text": "앤더슨은 1992년 기소 도피 상태가 됐지만, 미국은 송환을 거부했죠.",
+     "media": "File:Union Carbide 25 ans de trahison.jpg"
+    },
+    {
+     "text": "그는 인도 법정에 한 번도 서지 않았습니다. 2014년, 92살에 세상을 떠났어요.",
+     "media": "File:Union Carbide crime.jpg"
+    },
+    {
+     "text": "2010년 6월, 전직 임원 일곱 명이 유죄 판결을 받았습니다.",
+     "media": "File:Union Carbide 25 ans lutte justice et dignite.jpg"
+    },
+    {
+     "text": "형량은 징역 2년, 벌금은 10만 루피였습니다.",
+     "media": "File:Dow Chemical banner, Bhopal, India.jpg"
+    },
+    {
+     "text": "그런데 모두 곧 보석으로 풀려났죠.",
+     "media": "File:Dow Chemical banner, Bhopal.jpg"
+    },
+    {
+     "text": "그사이 회사도 바뀌었습니다. 2001년, 다우 케미컬이 유니온 카바이드를 인수했어요.",
+     "media": "File:Manifestation, Bhopal, Inde.jpg"
+    },
+    {
+     "text": "다우 케미컬은 책임을 인정하지 않았습니다.",
+     "media": "File:Protest Rally Against DOW, Bhopal.JPG"
+    }
+   ]
+  },
+  {
+   "id": "act5",
+   "name": "5막 · 에필로그, 남은 것",
+   "card_sub": "40년이 지난 자리",
+   "beats": [
+    {
+     "text": "공장은 1998년 주 정부로 넘어갔지만, 정화는 끝나지 않았습니다.",
+     "media": "File:Ekta Parishad Manifestation, Bhopal.jpg"
+    },
+    {
+     "text": "유독성 폐기물은 그 자리에 남아 지하수를 오염시켰죠.",
+     "media": "File:Rajagopal during a rally, Bhopal.jpg"
+    },
+    {
+     "text": "2009년 조사에서는 공장에서 3킬로미터까지 농약 성분이 검출됐습니다.",
+     "media": "File:Rally, Bhopal, India.jpg"
+    },
+    {
+     "text": "2024년 12월, 40주년이 되던 날, 법원은 한 달 안에 정화하라고 명령했죠.",
+     "media": "File:Rally in Bhopal, India.jpg"
+    },
+    {
+     "text": "2025년 1월 1일. 377톤의 폐기물이 소각 시설로 옮겨졌습니다.",
+     "media": "File:Rally in Bhopal.jpg"
+    },
+    {
+     "text": "그러나 피탐푸르 주민들은 반발했죠. 마을에 소각로를 세우려 한 탓이었죠.",
+     "media": "File:Taj Mahal, Bhopal.JPG"
+    },
+    {
+     "text": "삼바브나 진료소는 1995년부터 생존자들을 무료로 치료해 왔습니다.",
+     "media": "File:Bhopal Sambhavna Trust 06 (14037574902).jpg"
+    },
+    {
+     "text": "기억은 벽에, 광장에, 국경 너머 기념비에 남았죠.",
+     "media": "File:Backside view of Kamalpati mahal from Kamlapati Setu & bridge Lower lake, Bhopal.jpg"
+    },
+    {
+     "text": "1984년 12월 3일. 보팔의 밤은 아직 끝나지 않았습니다.",
+     "media": "File:Tekri.jpg"
+    },
+    {
+     "text": "그날, 공장을 멈출 수 있었던 시간은 충분했을까요.",
+     "media": "File:'Bhopal City from Upper Lake', painting published in 'Hayat-i-Qudsi' (1918 translation by W. S. Davis).jpg"
+    }
+   ]
+  }
+ ]
+}

@@ -141,6 +141,13 @@ def download_release(tag: str, dest: Path) -> tuple:
     if not mp4.exists():
         # 2026-12-14 — 릴리스 자산 업로드 한도(약 100MB) 때문에 60MB 조각(part_aa…)으로 올린
         # 경우가 있다. final.mp4 가 없으면 조각을 순서대로 이어붙인다. (그 밖의 동작은 그대로)
+        # 2026-12-29 — 조각(part_*)을 실제로 내려받는 줄이 빠져 있어(glob 만 했다) 늘 비었다.
+        #   부분 다운로드(part_*)를 먼저 받아 온다.
+        if not list(dest.glob("part_*")):
+            r = subprocess.run(["gh", "release", "download", tag, "-p", "part_*", "-D", str(dest),
+                                "--clobber"], capture_output=True, text=True, env=env)
+            if r.returncode != 0:
+                log("릴리스 조각 다운로드 실패: %s" % (r.stderr or "")[:200])
         parts = sorted(dest.glob("part_*"))
         if parts:
             log("final.mp4 없음 — 조각 %d개를 이어붙입니다" % len(parts))
