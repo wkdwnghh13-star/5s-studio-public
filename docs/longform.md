@@ -57,9 +57,24 @@ python -m server.longform.cli --topic bhopal_1984 --stage all --mock-tts --out o
 - 간격으로 안 되면 `g` 를 경계값으로 두고 `f` 를 0.86~1.18 배로 조정한다(묶음 오디오에 ffmpeg `atempo` 한 번).
 - 씬은 **다음 씬 시작까지의 시간**을 통째로 채운다 — 간격(무음) 구간에도 화면이 이어진다.
 
+### 목소리 · 구간별 톤 (2026-12-29 장주호 지시)
+- 주제 JSON 에 `"voice": "Zephyr"` 를 두면 채널 목소리 대신 그 목소리로 읽는다.
+- 막(act)마다 `"style"` 을 두면 **톤이 같은 이웃 막끼리 한 요청**으로 묶여, 막이 바뀔 때 톤이 바뀐다
+  (톤이 없으면 예전처럼 막 전체를 균등 3묶음). 묶음 글자수 상한 `MAX_GROUP_CHARS=1600`.
+  예) 콜드 오픈 `urgent, tense, breathless…` → 지도 `calm, clear, informative narration` →
+  1막 `suspenseful, measured…` → 2막 `rising tension, pressing urgency…` → 3막 `somber, grave…` →
+  4막 `crisp, investigative, weighty…` → 5막 `reflective, somber, slower pace, resolving…`
+- **3.8 계열**(`gemini-3.8-flash-tts`·`-flash-lite-tts`)은 `annotations.speech_metadata.style` 로 지시한다(읽히지 않는 메타데이터 — 대본 문장은 그대로).
+- **3.1·2.5 계열**(`gemini-3.1-flash-tts-preview`·`gemini-2.5-flash-preview-tts`)은 `speech_metadata` 를 지원하지 않아
+  (`400 Speech metadata is not supported for this model`) 톤 지시문을 prompt 맨 앞 한 줄로 붙인다
+  (`Read this Korean narration in this voice and delivery: <style>.`). 실측: 같은 문장이 차분 15.2초 vs 긴박 10.4초.
+  지시문은 읽히지 않는다. 이 모델들은 가끔 `finishReason: SAFETY`·빈 오디오를 주므로 그때는 **다음 모델로 폴백**한다.
+- 모델 후보 이름은 정확히 `gemini-3.8-flash-tts`, `gemini-3.8-flash-lite-tts`, `gemini-3.1-flash-tts-preview`,
+  `gemini-2.5-flash-preview-tts` (접미사 없는 `gemini-3.1-flash-tts`·`gemini-2.5-flash-tts` 는 404).
+
 ### TTS 한도
-Gemini TTS 무료 한도는 모델 4종 × 10요청/일(17:00 KST 리셋). 롱폼은 **한 편에 1~3요청**이다.
-같은 주제를 다시 렌더할 때는 `out/work/tts/` 캐시(chunkNN_<해시>.mp3)를 그대로 쓰므로 요청이 늘지 않는다.
+Gemini TTS 무료 한도는 모델 4종 × 10요청/일(17:00 KST 리셋). 롱폼은 한 편에 보통 **3~7요청**(톤을 쪼갠 만큼).
+같은 주제를 다시 렌더할 때는 `out/work/tts/` 캐시(해시 = 톤+대본)를 그대로 쓰므로 요청이 늘지 않는다.
 
 ### 검수 산출물
 - `sheet.jpg` — 10초 간격 8열 컷 시트
