@@ -144,8 +144,9 @@ def main(argv=None) -> int:
                      "gap": plan.get("gap"), "atempo": plan.get("atempo"),
                      "cards": len(plan.get("cards") or []),
                      "endcard": plan.get("endcard")},
-        "tts": {k: tts_meta.get(k) for k in ("voice", "style", "requests", "models")},
+        "tts": {k: tts_meta.get(k) for k in ("voice", "style", "styles", "requests", "models")},
         "tts_chunks": [{"i": c.get("i"), "chars": c.get("chars"), "model": c.get("model"),
+                        "style": c.get("style"), "acts": c.get("acts"),
                         "reused": c.get("reused"), "mock": c.get("mock")}
                        for c in (tts_meta.get("chunks") or [])],
         "bgm": audio_info,

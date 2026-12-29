@@ -488,7 +488,7 @@ GEMINI_TTS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 GEMINI_TTS_LEGACY_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
 # 시도 순서 — 429(할당량)면 그 모델만 소진으로 표시하고 다음 모델로 넘어간다(2026-12-28).
 GEMINI_TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts",
-                     "gemini-3.1-flash-tts", "gemini-2.5-flash-tts"]
+                     "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]
 GEMINI_DEFAULT_VOICE = "Kore"
 GEMINI_VOICES = GCP_MALE | {
     "Achernar", "Aoede", "Autonoe", "Callirrhoe", "Despina", "Erinome", "Gacrux", "Kore",
@@ -610,10 +610,26 @@ def _gemini_is_legacy(model) -> bool:
     return not str(model or "").strip().startswith("gemini-3.8")
 
 
-def _gemini_payload(model, text, voice, style=""):
+def legacy_style_prompt(style) -> str:
+    """3.1·2.5 세대용 톤 지시문 — speech_metadata 를 못 쓰므로 prompt 맨 앞에 한 줄로 붙인다.
+
+    대본 문장은 **그대로** 뒤에 붙는다(추가·변형 없음). 2026-12-29 실측: 이 지시문은 읽히지 않고,
+    같은 문장이 「차분·느림」 15.2초 vs 「긴박·빠름」 10.4초로 실제로 다르게 합성됐다.
+    """
+    st = str(style or "").strip()
+    if not st:
+        return ""
+    # 2026-12-29 실측: 짧게 "Read this Korean narration in this voice and delivery: <style>." 한 줄이 안전.
+    #   (3.1 은 "Do not read this sentence aloud..." 문구가 붙은 요청에서 finishReason SAFETY·빈 오디오를 냈다)
+    return "Read this Korean narration in this voice and delivery: %s." % st
+
+
+def _gemini_payload(model, text, voice, style="", legacy_style=None):
     if _gemini_is_legacy(model):
-        # 이전 세대 모델 — 대본은 그대로 text 에 넣는다(스타일은 speech_metadata 가 없어 생략).
-        return {"contents": [{"role": "user", "parts": [{"text": text}]}],
+        # 이전 세대 모델 — speech_metadata 가 없다. 톤은 지시문을 prompt 앞에 붙여 전달한다.
+        pre = legacy_style_prompt(legacy_style) if legacy_style is not None else legacy_style_prompt(style)
+        body_text = (pre + "\n\n" + text) if pre else text
+        return {"contents": [{"role": "user", "parts": [{"text": body_text}]}],
                 "generationConfig": {"responseModalities": ["AUDIO"],
                                      "speechConfig": {"voiceConfig": {
                                          "prebuiltVoiceConfig": {"voiceName": voice}}}}}
@@ -689,7 +705,8 @@ def _audio_to_mp3(raw: bytes, out_mp3, sample_rate: int = 24000, factor: float =
     return out_mp3
 
 
-def tts_gemini(text, voice, out_mp3, rate="+0%", timeout: float = 90.0, post=None, style=None):
+def tts_gemini(text, voice, out_mp3, rate="+0%", timeout: float = 90.0, post=None, style=None,
+               legacy_style=None):
     """Gemini TTS 합성 → MP3. 실패하면 예외(상위에서 edge-tts 폴백 없이 렌더 실패)."""
     global _GEMINI_MODEL_OK
     if not gemini_key():
@@ -701,6 +718,7 @@ def tts_gemini(text, voice, out_mp3, rate="+0%", timeout: float = 90.0, post=Non
     post = post or _gemini_post
     style_txt = gemini_style_of(voice, style)
     res, model_used, last = None, "", None
+    raw, mime = b"", ""
     models = _gemini_models()
     if not models:
         _mark_gemini_down("모든 TTS 모델 소진")
@@ -708,7 +726,18 @@ def tts_gemini(text, voice, out_mp3, rate="+0%", timeout: float = 90.0, post=Non
                            % ", ".join(sorted(_GEMINI_MODELS_EXHAUSTED)))
     for model in models:
         try:
-            res = post(model, _gemini_payload(model, text, voice, style_txt), timeout)
+            res = post(model, _gemini_payload(model, text, voice, style_txt,
+                                              legacy_style=legacy_style if legacy_style is not None else style_txt), timeout)
+            # 2026-12-29: 이 모델이 빈 오디오(SAFETY·finishReason SAFETY, 0 bytes)를 주면
+            #   이 문장을 이 모델로는 못 만든 것 — 다음 모델로 넘어간다(예전엔 여기서 바로 실패).
+            r_raw, r_mime = _gemini_audio(res)
+            if len(r_raw) < 1600:
+                last = RuntimeError("gemini tts 오디오가 너무 작음(%d bytes, %s): %s"
+                                    % (len(r_raw), r_mime, str(res)[:200]))
+                log.warning("gemini tts 모델 %s 빈 응답(%d bytes, %s) — 다음 모델 시도: %s",
+                            model, len(r_raw), r_mime, str(res)[:160])
+                continue
+            raw, mime = r_raw, r_mime
             model_used = model
             break
         except RuntimeError as e:
@@ -729,16 +758,12 @@ def tts_gemini(text, voice, out_mp3, rate="+0%", timeout: float = 90.0, post=Non
                 _GEMINI_MODELS_EXHAUSTED.add(model)
             log.warning("gemini tts 모델 %s 실패(%s) — 다음 모델 시도", model, str(e)[:160])
             continue
-    if res is None:
+    if not model_used:
         _mark_gemini_down(last)
         raise RuntimeError("gemini tts 사용 가능한 모델 없음: %s" % last)
     if model_used != _GEMINI_MODEL_OK:
         log.info("gemini tts 모델 사용: %s", model_used)
     _GEMINI_MODEL_OK = model_used
-    raw, mime = _gemini_audio(res)
-    if len(raw) < 1600:
-        raise RuntimeError("gemini tts 오디오가 너무 작음(%d bytes, %s): %s"
-                           % (len(raw), mime, str(res)[:200]))
     m = re.search(r"rate=(\d+)", mime or "")
     sr = int(m.group(1)) if m else 24000
     factor = rate_factor(rate)

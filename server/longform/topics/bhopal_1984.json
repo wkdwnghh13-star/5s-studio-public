@@ -133,22 +133,23 @@
    "card_sub": null,
    "beats": [
     {
-     "text": "1984년 12월 3일, 자정이 조금 지난 시각이었습니다.",
+     "text": "1984년 12월 3일, 자정이 조금 지난 시각. 인도 보팔의 골목마다 사람들이 눈이 타는 듯한 가스에 깨어났습니다.",
      "media": "File:Lake evening view Bhopal.jpg"
     },
     {
-     "text": "인도 중부의 도시 보팔. 잠든 골목마다 보이지 않는 가스가 스며들고 있었죠.",
+     "text": "숨이 막히고 기침이 터졌습니다. 많은 이가 밖으로 뛰어나왔지만, 가스는 이미 땅을 따라 도시를 덮고 있었죠.",
      "media": "File:Itwara road, Bhopal.jpg"
     },
     {
-     "text": "사람들은 밤중에 기침하며 깨어났습니다. 눈이 타는 듯했고, 숨이 막혔어요.",
+     "text": "그 밤이 지나고, 공식 집계로만 2,259명이 숨졌습니다. 1991년 집계에서는 3,928명으로 늘었어요.",
      "media": "File:Subhas Bazaar, Jumerati bazaar old Bhopal.jpg"
     },
     {
-     "text": "그날 밤. 세계 산업사에 가장 비참한 이름이 남을 참사가 시작되고 있었습니다.",
+     "text": "그날 밤 도시에는 대피 명령조차 없었습니다. 도대체 이 가스는 어디서 시작된 걸까요.",
      "media": "File:Bhopal Plant 7.JPG"
     }
-   ]
+   ],
+   "style": "urgent, tense, breathless, gripping true-story opening"
   },
   {
    "id": "map",
@@ -176,10 +177,11 @@
      "media": "File:Preparation of carbaryl as in Bhopal.png"
     },
     {
-     "text": "공기보다 무거운 가스라서, 땅을 따라 흐르는 물질이었죠.",
+     "text": "공기보다 무거운 가스라서 땅을 따라 흐르는 물질이었죠. 그날 밤, 이 가스가 탱크 하나에서 새어 나옵니다.",
      "media": "File:Upper Lake, Bhopal, M.P.jpg"
     }
-   ]
+   ],
+   "style": "calm, clear, informative narration"
   },
   {
    "id": "act1",
@@ -275,10 +277,11 @@
      "media": "File:Bhopal-Union Carbide 1.jpg"
     },
     {
-     "text": "시민들이 놀랄까 봐, 작은 누출 때의 절차대로 끈 것이었습니다.",
+     "text": "시민들이 놀랄까 봐, 작은 누출 때의 절차대로 끈 것이었습니다. 그 사이 탱크 밖으로는, 이미 가스가 쏟아지고 있었죠.",
      "media": "File:Bhopal-Union Carbide 2.jpg"
     }
-   ]
+   ],
+   "style": "suspenseful, measured storytelling, quiet unease"
   },
   {
    "id": "act2",
@@ -354,10 +357,11 @@
      "media": "File:Lake view Bhopal 2.jpg"
     },
     {
-     "text": "그때 도시는 이미 가스에 잠겨 있었죠.",
+     "text": "그때 도시는 이미 가스에 잠겨 있었습니다. 그리고 날이 밝자, 이 밤의 진짜 크기가 드러나기 시작했죠.",
      "media": "File:The sunset of bhopal.jpg"
     }
-   ]
+   ],
+   "style": "rising tension, pressing urgency, faster pace"
   },
   {
    "id": "act3",
@@ -417,10 +421,11 @@
      "media": "File:Bada Talab In Bhopal.png"
     },
     {
-     "text": "오늘도 12만에서 15만 명의 생존자가 중병과 싸우고 있죠.",
+     "text": "오늘도 12만에서 15만 명의 생존자가 중병과 싸우고 있죠. 그런데 이 비극, 대체 누구의 책임이었을까요.",
      "media": "File:Sair sapata Bhopal.jpg"
     }
-   ]
+   ],
+   "style": "somber, grave, heavy and sorrowful"
   },
   {
    "id": "act4",
@@ -476,10 +481,11 @@
      "media": "File:Manifestation, Bhopal, Inde.jpg"
     },
     {
-     "text": "다우 케미컬은 책임을 인정하지 않았습니다.",
+     "text": "다우 케미컬은 책임을 인정하지 않았습니다. 그런데 공장 자리에는, 40년이 지나도 치우지 못한 것들이 남아 있었죠.",
      "media": "File:Protest Rally Against DOW, Bhopal.JPG"
     }
-   ]
+   ],
+   "style": "crisp, investigative, weighty, deliberate"
   },
   {
    "id": "act5",
@@ -523,10 +529,12 @@
      "media": "File:Tekri.jpg"
     },
     {
-     "text": "그날, 공장을 멈출 수 있었던 시간은 충분했을까요.",
+     "text": "그날 밤, 공장을 멈출 수 있었던 시간은 충분했습니다. 다만 멈추려는 사람이 없었을 뿐이죠.",
      "media": "File:'Bhopal City from Upper Lake', painting published in 'Hayat-i-Qudsi' (1918 translation by W. S. Davis).jpg"
     }
-   ]
+   ],
+   "style": "reflective, somber, slower pace, resolving with quiet conviction"
   }
- ]
+ ],
+ "voice": "Zephyr"
 }

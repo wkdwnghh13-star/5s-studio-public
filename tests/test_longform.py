@@ -79,15 +79,35 @@ def case_chunk_plan():
     print("· TTS 묶음")
     topic = LF.load_topic("bhopal_1984")
     groups = TTS.chunk_plan(topic)
-    check("묶음 수 1~3", 1 <= len(groups) <= 3, len(groups))
+    # 2026-12-29: 막마다 톤(style)이 다르면 톤이 같은 이웃 막끼리 한 묶음(요청) — 보팔은 막 7개 = 톤 7개
+    acts = topic["acts"]
+    check("묶음 수 = 톤이 다른 막 묶음 수(7막 → 7)", len(groups) == len(acts), len(groups))
+    check("묶음마다 톤(style)이 있다", all(g.get("style") for g in groups))
+    check("이웃한 묶음의 톤은 서로 다르다",
+          all(groups[i]["style"] != groups[i + 1]["style"] for i in range(len(groups) - 1)))
     idx = [i for g in groups for i in g["beats"]]
     check("모든 beat 를 한 번씩", idx == list(range(88)), len(idx))
     check("묶음이 막 경계에서만 나뉜다",
           all(len(set(g["acts"])) == len(g["acts"]) for g in groups), [g["acts"] for g in groups])
-    check("묶음 글자수 <= 1,400 (한 요청 한도 안)",
-          all(g["chars"] <= 1400 for g in groups), [g["chars"] for g in groups])
+    check("묶음 글자수 <= 1,600 (한 요청 한도 안)",
+          all(g["chars"] <= TTS.MAX_GROUP_CHARS for g in groups), [g["chars"] for g in groups])
     check("묶음 텍스트 = beat 들을 문단으로 이은 것",
           groups[0]["text"] == "\n\n".join(groups[0]["texts"]))
+    # 톤이 없는 주제는 예전처럼 3묶음 균등 분할
+    flat = copy.deepcopy(topic)
+    for a in flat["acts"]:
+        a.pop("style", None)
+    flat.pop("style", None)
+    g3 = TTS.chunk_plan(flat)
+    check("톤 없는 주제는 3묶음", len(g3) == 3, len(g3))
+    check("톤 없는 묶음에도 style 키(빈 값)", all("style" in g for g in g3))
+    # 같은 톤의 이웃 막은 합친다
+    same = copy.deepcopy(topic)
+    for a in same["acts"]:
+        a["style"] = "calm"
+    gs = TTS.chunk_plan(same)
+    check("같은 톤 이웃 막은 합쳐 묶음이 줄어든다(글자수 상한 안에서)",
+          len(gs) < 7 and all(g["chars"] <= TTS.MAX_GROUP_CHARS for g in gs), [g["chars"] for g in gs])
 
 
 def case_pauses_and_align():

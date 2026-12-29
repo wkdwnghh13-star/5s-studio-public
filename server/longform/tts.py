@@ -43,13 +43,13 @@ def _ff() -> str:
 
 
 # ---------------------------------------------------------------- 묶음(요청) 나누기
-def chunk_plan(topic: dict) -> list:
-    """막들을 3묶음(또는 막 수가 적으면 그만큼)으로 — 묶음 안 글자수 최대값을 최소화."""
-    acts = topic.get("acts") or []
-    k = min(3, len(acts))
-    chars = [sum(len(str(b.get("text") or "")) for b in (a.get("beats") or [])) for a in acts]
-    n = len(acts)
-    # DP: best[i][j] = (max_chars, split) — 첫 i 막을 j 묶음으로
+MAX_GROUP_CHARS = 1600     # 한 요청에 넣는 글자수 상한(입력 8,192토큰·출력 16,384오디오토큰 안)
+
+
+def _dp_ranges(chars: list, k: int) -> list:
+    """막들을 k묶음으로 — 묶음 안 글자수 최대값을 최소화(균등 분할 DP)."""
+    n = len(chars)
+    k = max(1, min(k, n))
     INF = float("inf")
     pre = [0]
     for c in chars:
@@ -64,7 +64,6 @@ def chunk_plan(topic: dict) -> list:
                 if v < dp[i][j]:
                     dp[i][j] = v
                     cut[i][j] = p
-    # 자투리 묶음(막 1개짜리)이 생기면 앞 묶음에 붙인다 — 요청 수를 아끼려고
     groups, i, j = [], n, k
     while j > 0:
         p = cut[i][j]
@@ -72,12 +71,56 @@ def chunk_plan(topic: dict) -> list:
         i, j = p, j - 1
     groups.reverse()
     groups = [g for g in groups if g[1] > g[0]]
+    # 자투리 묶음(막 1개짜리)이 생기면 앞 묶음에 붙인다 — 요청 수를 아끼려고
     if len(groups) > 1 and (groups[-1][1] - groups[-1][0]) == 1 and (groups[-2][1] - groups[-2][0]) == 1:
         groups[-2] = (groups[-2][0], groups[-1][1])
         groups.pop()
-    out = []
-    gi = 0
-    for (a0, a1) in groups:
+    return groups
+
+
+def _style_of_act(topic: dict, act: dict) -> str:
+    """막의 톤 — 막.style → 주제.style → '' (빈 값이면 채널 고정 톤)."""
+    return str(act.get("style") or topic.get("style") or "").strip()
+
+
+def chunk_plan(topic: dict) -> list:
+    """TTS 묶음(요청) 나누기 — **톤(style)이 같은 이웃 막끼리** 한 묶음(요청 1개).
+
+    2026-12-29 장주호 지시("대본 상황에 맞게 실시간으로 변하게") — 막마다 톤을 달리 두면
+    요청도 막(또는 같은 톤의 이웃 막 묶음)마다 하나씩 나간다. 막에 style 이 없으면 예전처럼
+    막 전체를 균등하게 3묶음으로 나눈다(요청 3개).
+    묶음 글자수가 MAX_GROUP_CHARS 를 넘으면 막 단위로 더 쪼갠다.
+    """
+    acts = topic.get("acts") or []
+    n = len(acts)
+    if n == 0:
+        return []
+    chars = [sum(len(str(b.get("text") or "")) for b in (a.get("beats") or [])) for a in acts]
+    styles = [_style_of_act(topic, a) for a in acts]
+    if any(styles):
+        ranges, i = [], 0
+        while i < n:
+            j = i
+            while j + 1 < n and styles[j + 1] == styles[i]:
+                j += 1
+            ranges.append((i, j + 1))
+            i = j + 1
+        # 글자수 상한 — 넘으면 막 경계에서 다시 나눈다
+        split = []
+        for (a0, a1) in ranges:
+            cur, acc = a0, 0
+            for ai in range(a0, a1):
+                if ai > cur and acc + chars[ai] > MAX_GROUP_CHARS:
+                    split.append((cur, ai))
+                    cur, acc = ai, 0
+                acc += chars[ai]
+            split.append((cur, a1))
+        ranges = split
+    else:
+        ranges = _dp_ranges(chars, 3)
+
+    out, gi = [], 0
+    for (a0, a1) in ranges:
         idx = []
         for ai in range(a0, a1):
             for b in acts[ai].get("beats") or []:
@@ -85,7 +128,8 @@ def chunk_plan(topic: dict) -> list:
                 gi += 1
         texts = [str(b["text"]).strip() for ai in range(a0, a1) for b in acts[ai]["beats"]]
         out.append({"acts": list(range(a0, a1)), "beats": idx, "texts": texts,
-                    "text": "\n\n".join(texts), "chars": sum(len(t) for t in texts)})
+                    "text": "\n\n".join(texts), "chars": sum(len(t) for t in texts),
+                    "style": styles[a0]})
     return out
 
 
@@ -112,6 +156,8 @@ def synthesize(topic: dict, workdir, channel_id: str = "accident", mock: bool = 
     tdir.mkdir(parents=True, exist_ok=True)
     ch = chs.get(channel_id)
     voice = snd.gemini_voice_of(ch.get("voice"), ch.get("gcp_voice"))
+    if str(topic.get("voice") or "").strip():          # 주제가 목소리를 정하면(예: Zephyr) 그것
+        voice = snd.gemini_voice_of(topic.get("voice"), None)
     style = chs.style_of(channel_id)
     groups = chunk_plan(topic)
     meta_path = tdir / "tts_meta.json"
@@ -124,13 +170,14 @@ def synthesize(topic: dict, workdir, channel_id: str = "accident", mock: bool = 
     prev = meta.get("chunks") or []
     out = []
     for i, g in enumerate(groups):
-        h = hashlib.md5(g["text"].encode("utf-8")).hexdigest()[:10]
+        g_style = (g.get("style") or "").strip() or style
+        h = hashlib.md5((g_style + "\n" + g["text"]).encode("utf-8")).hexdigest()[:10]
         if mock:
             mp3 = tdir / ("chunk%02d_%s.mock.wav" % (i, h))
         else:
             mp3 = tdir / ("chunk%02d_%s.mp3" % (i, h))
         rec = {"i": i, "file": str(mp3), "hash": h, "chars": g["chars"], "acts": g["acts"],
-               "voice": voice, "style": style, "mock": bool(mock), "model": "", "reused": False}
+               "voice": voice, "style": g_style, "mock": bool(mock), "model": "", "reused": False}
         if mp3.exists() and mp3.stat().st_size > 2000:
             rec["reused"] = True
             for p in prev:
@@ -143,14 +190,16 @@ def synthesize(topic: dict, workdir, channel_id: str = "accident", mock: bool = 
             rec["model"] = "mock"
             log.info("TTS 묶음 %d/%d 모의(무음) %.0fs", i + 1, len(groups), g["chars"] / 6.3)
         else:
-            log.info("TTS 묶음 %d/%d 요청 — %d자 · voice %s · style %r",
-                     i + 1, len(groups), g["chars"], voice, style)
-            snd.tts_gemini(g["text"], voice, str(mp3), rate="+0%", timeout=900.0, style=style)
+            log.info("TTS 묶음 %d/%d 요청 — %d자 · 막 %s · voice %s · style %r",
+                     i + 1, len(groups), g["chars"], g["acts"], voice, g_style)
+            snd.tts_gemini(g["text"], voice, str(mp3), rate="+0%", timeout=900.0, style=g_style,
+                           legacy_style=g_style)
             rec["model"] = snd._GEMINI_MODEL_OK or ""        # noqa: SLF001
             log.info("TTS 묶음 %d/%d 완료 — 모델 %s · %.1f초", i + 1, len(groups), rec["model"],
                      _probe_dur(mp3))
         out.append(rec)
     meta = {"chunks": out, "channel": channel_id, "voice": voice, "style": style,
+            "styles": [r["style"] for r in out],
             "requests": sum(0 if r["reused"] or r["mock"] else 1 for r in out),
             "models": [r["model"] for r in out]}
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1), "utf-8")
@@ -381,6 +430,7 @@ def build_timeline(topic: dict, workdir, channel_id: str = "accident", mock: boo
         "topic": topic.get("id"), "channel": channel_id, "total": total,
         "target": target, "gap": round(gap, 3), "atempo": round(f, 4),
         "narration_seconds": round(N, 2),
+        "voice": meta.get("voice"), "styles": meta.get("styles") or [style for _ in chunks],
         "beats": [dict(bt, text=texts[bt["i"]], media=topic_beats_media(topic)[bt["i"]]) for bt in beats_t],
         "cards": cards, "endcard": {"t0": end_t0, "dur": ENDCARD_DUR},
         "cards_total": ncards,
